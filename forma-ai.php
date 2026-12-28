@@ -7,13 +7,13 @@
  * registers the activation and deactivation functions, and defines a function
  * that starts the plugin.
  *
- * @link              https://justin-vogt.com
+ * @link              https://github.com/sanchenkowork/forma-ai
  * @since             1.0.0
  * @package           Forma_Ai
  *
  * @wordpress-plugin
  * Plugin Name:       Forma AI
- * Description:       This is a short description of what the plugin does. It's displayed in the WordPress admin area.
+ * Description:       Generates validated JSON WordPress site blueprints (pages, CPTs, taxonomies, custom fields, menus) from plain-language ideas via the DeepSeek API.
  * Version:           1.0.0
  * Requires PHP:      8.0
  * Requires at least: 6.9
