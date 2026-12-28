@@ -1,101 +1,43 @@
-# WordPress Plugin Boilerplate
+# Forma AI
 
-[![PHPStan](https://img.shields.io/badge/PHPStan-Level%206-blue)](https://phpstan.org/)
-[![PHPCS](https://img.shields.io/badge/PHPCS-WordPress-green)](https://github.com/WordPress/WordPress-Coding-Standards)
-[![Test/Analyse](https://github.com/JUVOJustin/wordpress-plugin-boilerplate/actions/workflows/test-analyse.yml/badge.svg)](https://github.com/JUVOJustin/wordpress-plugin-boilerplate/actions/workflows/test-analyse.yml)
+WordPress plugin that turns a plain-language site idea into a structured, validated JSON **Site Blueprint** (pages, custom post types, taxonomies, custom meta fields, sample posts, and navigation menus) using the **DeepSeek API**.
 
-This repository is a modern, object-oriented WordPress plugin boilerplate. It is intended as a source repo, starter template, and reference implementation for developers and AI coding agents building production-ready plugins.
+Built with modern namespaced PHP (`8.0+`), WordPress coding standards, versioned JSON schemas, and zero page-builder lock-in.
 
-If you want the user-facing documentation site entry point, start with [`docs/index.mdx`](docs/index.mdx).
+## Key Features
 
-## What This Repository Includes
+- **Site Blueprint Generator (`Page_Blueprint`)** — Describe a website in plain words; Forma AI returns a strict JSON blueprint saved as intermediate state before modifying WordPress.
+- **Single-Source Versioned Schemas (`Schemas` & `Validator`)** — The same blueprint schema definition drives both the DeepSeek prompt and the validator (`BLUEPRINT_VERSION = 13`).
+- **Thin DeepSeek API Client (`Deepseek_Client`)** — Clean OpenAI-compatible HTTP transport (`https://api.deepseek.com/chat/completions`, default `deepseek-v4-pro`) separated from prompt and parsing logic.
+- **Centralized Prompt Engine (`Prompt_Engine`)** — All system/user prompt templates live in one place.
+- **Settings & Connection Check (`Page_Settings`)** — Server-rendered admin screen for configuring API key, model selection, and testing connectivity.
 
-- Composer-based PHP structure with namespacing
-- Centralized WordPress hook registration through the loader
-- `@wordpress/scripts` for bundling, linting, and formatting
-- `@wordpress/env` for reproducible local WordPress development
-- PHPUnit application testing in the dedicated `tests-cli` container
-- GitHub Actions for analysis, testing, and release automation
-- AI-oriented project instructions in `AGENTS.md`, `.agents/skills/wp-plugin-bp/`, and official WordPress skills in `.agents/skills/wp-*/`
-
-## Typical Use
-
-Use this repo when you want to:
-
-- create a new plugin with sane defaults
-- inspect the preferred project structure before extending a plugin
-- sync an existing plugin with upstream boilerplate changes
-- give an AI agent enough repo context to make safe edits
-
-## Repository Map
+## Architecture (`src/`)
 
 ```text
-.
-|- forma-ai.php          Main bootstrap file only
-|- src/                     Plugin logic grouped by feature/domain
-|- resources/               Admin and frontend assets
-|- docs/                    Source documentation site content; emptied after plugin setup
-|- tests/php/               PHPUnit application tests
-|- .agents/skills/wp-plugin-bp/   Unified plugin AI skill with task references
-|- .agents/skills/wp-*/     Official WordPress agent skills for focused workflows
-|- .github/workflows/       CI/CD workflows
-`- README.txt               WordPress.org plugin readme template
+src/
+├── Admin/
+│   ├── Page_Settings.php     # DeepSeek API key, model, and connection test
+│   └── Page_Blueprint.php    # Plain-text idea -> validated JSON blueprint
+├── Api/
+│   ├── Deepseek_Client.php   # Thin HTTP client for DeepSeek chat completions
+│   ├── Prompt_Engine.php     # Centralized prompt factory
+│   └── Response_Parser.php   # Structured response extraction
+├── Schema/
+│   ├── Schemas.php           # Versioned blueprint schema (single source of truth)
+│   └── Validator.php         # Strict schema validation
+├── Cli/
+│   └── Setup.php             # WP-CLI setup helpers
+├── Forma_Ai.php              # Plugin bootstrap & hook registration
+└── Loader.php                # Centralized WordPress hook loader
 ```
 
-## Local Development
+## Requirements
 
-### Create a Plugin From the Boilerplate
+- WordPress `6.9+`
+- PHP `8.0+`
+- DeepSeek API key
 
-```bash
-composer create-project juvo/wordpress-plugin-boilerplate
-```
+## Status
 
-The setup script asks for the plugin name, namespace, and slug, runs the packaged `wp-plugin-bp` replacement script, and removes `.agents/` from the initialized plugin.
-After replacement, setup asks whether to install agent skills for ongoing AI-assisted work.
-
-### Common Commands
-
-| Command | Purpose |
-| --- | --- |
-| `npm run env:start` | Start the local WordPress environment |
-| `npm run env:stop` | Stop the environment |
-| `npm run build` | Build production assets |
-| `npm run start` | Watch and rebuild assets during development |
-| `npm run test:php` | Run PHPUnit application tests in `wp-env` |
-| `npm run lint:js` | Lint JavaScript |
-| `npm run lint:style` | Lint styles |
-| `composer run phpstan` | Run PHP static analysis |
-| `composer run phpcs` | Run WordPress coding standards checks |
-| `composer run i18n:extract` | Extract translatable strings |
-| `composer run i18n:compile` | Compile translation files |
-
-## Architecture Notes
-
-- Keep business logic in `src/`; do not place it in `forma-ai.php`
-- Register hooks, filters, shortcodes, CLI commands, and abilities through the loader
-- Put assets in `resources/admin/` and `resources/frontend/`
-- Add PHPUnit application tests in `tests/php/`
-- Treat `docs/` as user-facing documentation and keep it in sync with repo behavior
-
-## Where To Look Next
-
-| Goal | Start here |
-| --- | --- |
-| Understand the docs site structure | [`docs/index.mdx`](docs/index.mdx) |
-| Learn local environment workflows | [`docs/wp-env.mdx`](docs/wp-env.mdx) |
-| Write application tests | [`docs/testing.mdx`](docs/testing.mdx) |
-| Work on bundling or block assets | [`docs/bundeling.mdx`](docs/bundeling.mdx), [`docs/create-blocks.mdx`](docs/create-blocks.mdx) |
-| Configure translations | [`docs/i18n.mdx`](docs/i18n.mdx) |
-| Review AI-specific repo rules | [`AGENTS.md`](AGENTS.md), [`docs/work-with-ai.mdx`](docs/work-with-ai.mdx), [`.agents/skills/wp-plugin-bp/SKILL.md`](.agents/skills/wp-plugin-bp/SKILL.md) |
-
-## AI And Maintenance Notes
-
-- `AGENTS.md` contains the high-level repository rules and doc map
-- `.agents/skills/wp-plugin-bp/` contains the unified skill, task references, doc snapshots, and scripts
-- `.agents/skills/wp-*/` contains official WordPress skills for block development, Interactivity API, PHPStan, project triage, and REST API work
-- natural requests such as "sync with upstream project conventions" should route through the `wp-plugin-bp` skill and infer the upgrade workflow
-- when repo structure or workflows change, update `README.md`, the relevant files in `docs/`, and `.agents/skills/wp-plugin-bp/`
-
-## Upstream Reference
-
-This plugin was created using the [wordpress-plugin-boilerplate](https://github.com/JUVOJustin/wordpress-plugin-boilerplate). Keep that upstream reference so future updates and comparisons stay straightforward.
+Active development — built on top of a Composer/PHPStan/PHPCS WordPress plugin foundation.
